@@ -193,60 +193,118 @@ JSONObject rezultat = new JSONObject(text);
 
 return rezultat.toString();
 }
+
 private String reparaJsonLatex(String json) {
-    return json.replaceAll(
-        "\\\\(?![\"\\\\/bfnrt]|u[0-9a-fA-F]{4})",
-        "\\\\\\\\"
-    );
+    StringBuilder rezultat = new StringBuilder();
+
+    for (int i = 0; i < json.length(); i++) {
+        char c = json.charAt(i);
+
+        if (c == '\\') {
+            if (i + 1 >= json.length()) {
+                rezultat.append("\\\\");
+                continue;
+            }
+
+            char next = json.charAt(i + 1);
+
+            boolean validEscape =
+                next == '"' || next == '\\' || next == '/' ||
+                next == 'b' || next == 'f' || next == 'n' ||
+                next == 'r' || next == 't';
+
+            if (next == 'u' && i + 5 < json.length()) {
+                validEscape = true;
+
+                for (int j = i + 2; j <= i + 5; j++) {
+                    if (Character.digit(json.charAt(j), 16) == -1) {
+                        validEscape = false;
+                        break;
+                    }
+                }
+            }
+
+            if (validEscape) {
+                rezultat.append(c).append(next);
+                i++;
+            } else {
+                rezultat.append("\\\\");
+            }
+        } else {
+            rezultat.append(c);
+        }
+    }
+
+    return rezultat.toString();
 }
 
-    public String genereazaGrila(String facultate) throws Exception {
-        String subiectAles = alegeSubiect(facultate);
 
-        String prompt = """
-            Genereaza o singura intrebare grila de admitere, specifica pentru %s,
-            la nivel de liceu, STRICT pe subiectul: %s.
-            Nu genera intrebari despre matrice, cu exceptia cazului in care subiectul ales este chiar despre matrice.
-            Varia stilul si structura problemei fata de un exercitiu tipic/clasic.
-            Daca intrebarea sau vreo varianta de raspuns contine formule matematice,
-            scrie-le in format LaTeX, incadrate STRICT intre delimitatori $ ... $
-            (atat in campul "intrebare" cat si in fiecare element din "variante" si in "explicatie").
-            Daca o varianta nu contine formule (e text simplu), nu adauga $ deloc.
-            Raspunde STRICT in acest format JSON, fara text suplimentar:
-            {
-              "intrebare": "...",
-              "variante": ["...", "...", "...", "..."],
-              "raspunsCorect": 0,
-              "explicatie": "..."
-            }
-            """.formatted(facultate, subiectAles);
 
-        String jsonBody = """
-            {
-              "contents": [{
-                "parts": [{"text": %s}]
-              }],
-              "generationConfig": {
-                "responseMimeType": "application/json"
-              }
-            }
-            """.formatted(JSONObject.quote(prompt));
+public String genereazaGrila(String facultate) throws Exception {
+    String subiectAles = alegeSubiect(facultate);
 
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
-        HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(url))
-            .header("Content-Type", "application/json")
-            .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-            .build();
+    String prompt = """
+        Genereaza o singura intrebare grila de admitere, specifica pentru %s,
+        la nivel de liceu, STRICT pe subiectul: %s.
+        Nu genera intrebari despre matrice, cu exceptia cazului in care subiectul ales este chiar despre matrice.
+        Varia stilul si structura problemei fata de un exercitiu tipic/clasic.
+        Daca intrebarea sau vreo varianta de raspuns contine formule matematice,
+        scrie-le in format LaTeX, incadrate STRICT intre delimitatori $ ... $
+        (atat in campul "intrebare" cat si in fiecare element din "variante" si in "explicatie").
+        Daca o varianta nu contine formule (e text simplu), nu adauga $ deloc.
+        Raspunde STRICT in acest format JSON, fara text suplimentar:
+        {
+          "intrebare": "...",
+          "variante": ["...", "...", "...", "..."],
+          "raspunsCorect": 0,
+          "explicatie": "..."
+        }
+        """.formatted(facultate, subiectAles);
 
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    String jsonBody = new JSONObject()
+        .put("contents", new org.json.JSONArray()
+            .put(new JSONObject()
+                .put("parts", new org.json.JSONArray()
+                    .put(new JSONObject().put("text", prompt)))))
+        .put("generationConfig", new JSONObject()
+            .put("responseMimeType", "application/json"))
+        .toString();
 
-        JSONObject root = new JSONObject(response.body());
-        return root.getJSONArray("candidates")
-                   .getJSONObject(0)
-                   .getJSONObject("content")
-                   .getJSONArray("parts")
-                   .getJSONObject(0)
-                   .getString("text");
+    String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
+
+    HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create(url))
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
+        .build();
+
+    HttpResponse<String> response = client.send(
+        request,
+        HttpResponse.BodyHandlers.ofString()
+    );
+
+    if (response.statusCode() != 200) {
+        throw new RuntimeException(
+            "Gemini API error: " + response.statusCode() + " - " + response.body()
+        );
     }
+
+    JSONObject root = new JSONObject(response.body());
+
+    String text = root.getJSONArray("candidates")
+        .getJSONObject(0)
+        .getJSONObject("content")
+        .getJSONArray("parts")
+        .getJSONObject(0)
+        .getString("text");
+
+    // Corectam eventualele caractere LaTeX neescapate
+    text = reparaJsonLatex(text);
+
+    // Validam JSON-ul si il serializam din nou
+    JSONObject rezultat = new JSONObject(text);
+
+    return rezultat.toString();
+}
+
 }

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<link rel="icon" type="image/jpeg" href="/images/favicon.jpg">
+<link rel="apple-touch-icon" href="/images/favicon.jpg">
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniGuide — Memoratoare</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --ink: #1B2430;
+    --ink-soft: #2A3644;
+    --paper: #EEF0F3;
+    --paper-card: #FBFBFA;
+    --gold: #E3A438;
+    --gold-deep: #C6862A;
+    --teal: #2C6E6B;
+    --slate: #5B6472;
+    --line: rgba(27,36,48,0.10);
+    --shadow: 0 10px 30px rgba(27,36,48,0.10);
+  }
+
+  body.dark-theme {
+    --ink: #D4D4D4;
+    --ink-soft: #37373D;
+    --paper: #1E1E1E;
+    --paper-card: #252526;
+    --gold: #D7BA7D;
+    --gold-deep: #E3A438;
+    --teal: #4EC9B0;
+    --slate: #9D9D9D;
+    --line: #3C3C3C;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    animation: driftGrid 45s linear infinite;
+  }
+
+  @keyframes driftGrid {
+    from { background-position: 0 0; }
+    to { background-position: 280px 280px; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .fade-in { animation: fadeUp .55s ease both; }
+
+  body.no-animations,
+  body.no-animations *,
+  body.no-animations *::before,
+  body.no-animations *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body.no-animations .generation-option:hover,
+  body.no-animations .theme-toggle-btn:hover,
+  body.no-animations .top-index-btn:hover,
+  body.no-animations .upload-button:hover,
+  body.no-animations .generate-button:hover,
+  body.no-animations .preview-file:hover,
+  body.no-animations .social-row a:hover {
+    transform: none !important;
+  }
+
+  .app-shell {
+    display: flex;
+    flex: 1;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    position: relative;
+    width: 260px;
+    flex-shrink: 0;
+    min-height: 100vh;
+    background: var(--ink);
+    color: #C7CDD6;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body.dark-theme .sidebar,
+  body.dark-theme footer {
+    background: #181818;
+    border-color: #2B2B2B;
+  }
+
+  .sidebar::before,
+  footer::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: repeating-linear-gradient(180deg, var(--gold) 0 8px, transparent 8px 20px);
+    opacity: .55;
+    pointer-events: none;
+  }
+
+  .brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 21px;
+    color: #fff;
+    letter-spacing: .2px;
+    margin: 6px 0 4px 6px;
+  }
+  .brand span { color: var(--gold); }
+  .brand-sub {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    color: #7C879A;
+    margin: 0 0 30px 6px;
+  }
+
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #AEB6C2;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .nav-item .ic {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .nav-item.active {
+    background: rgba(227,164,56,0.12);
+    color: #fff;
+    border-left-color: var(--gold);
+  }
+  .nav-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 16px 6px; }
+
+  /* ===== TOP RIGHT BUTTONS ===== */
+  .top-right-actions {
+    position: fixed;
+    top: 18px;
+    right: 24px;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .theme-toggle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--paper-card);
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .theme-toggle-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+
+  .top-index-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 6px;
+    background: #DC2626;
+    border: 1px solid #B91C1C;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .top-index-btn:hover {
+    background: #991B1B;
+    border-color: #7F1D1D;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(153, 27, 27, 0.32);
+  }
+
+  /* ===== CONTENT & HEADING ===== */
+  .content {
+    flex: 1;
+    padding: 72px 52px 44px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    position: relative;
+    top: -54px;
+    margin-bottom: -24px;
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all .18s ease;
+    font-family: 'Inter', sans-serif;
+  }
+  .back-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  body.dark-theme .back-btn:hover { background: #2D2D30; border-color: var(--gold); color: #fff; }
+
+  .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    font-weight: 700;
+    margin: 0 0 6px 2px;
+    display: block;
+  }
+
+  .page-heading h1 {
+    margin: 0 0 8px;
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 32px;
+    color: var(--ink);
+  }
+  .page-heading p {
+    margin: 0;
+    color: var(--slate);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  /* ===== MEMORATOR BOX ===== */
+  .memorator-box {
+    width: min(900px, 100%);
+    margin: 34px auto 40px;
+    padding: 28px;
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+  }
+
+  .upload-area {
+    border: 2px dashed #d7d9df;
+    border-radius: 14px;
+    padding: 35px 20px;
+    text-align: center;
+    background: #fafafa;
+    transition: 0.25s ease;
+  }
+  .upload-area:hover { border-color: #c99a25; background: #fffdf7; }
+
+  body.dark-theme .upload-area {
+    background: #1E1E1E;
+    border-color: #3C3C3C;
+    color: #D4D4D4;
+  }
+  body.dark-theme .upload-area:hover {
+    background: #2D2D30;
+    border-color: var(--gold);
+  }
+
+  .upload-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    background: rgba(227,164,56,0.14);
+    color: var(--gold-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .upload-area h3 { margin: 5px 0; font-size: 20px; color: var(--ink); }
+  .upload-area p { margin: 6px 0 18px; color: var(--slate); font-size: 14px; }
+
+  .upload-button {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #222936;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+  .upload-button:hover { transform: translateY(-2px); background: #151b24; }
+  body.dark-theme .upload-button { background: #E3A438; color: #181818; }
+  body.dark-theme .upload-button:hover { background: #D7BA7D; }
+
+  #fileName { display: block; margin-top: 12px; color: var(--slate); font-size: 14px; }
+
+  .preview-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .preview-item {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .preview-remove {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 27px;
+    height: 27px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(30, 35, 45, 0.85);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+  .preview-remove:hover { background: #b3432f; transform: scale(1.08); }
+
+  .pdf-preview {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    text-align: center;
+    font-size: 28px;
+  }
+  .pdf-preview span { font-size: 12px; color: var(--slate); word-break: break-word; }
+
+  /* ===== GENERATION OPTIONS ===== */
+  .generate-section { margin-top: 30px; }
+  .generate-section > h3 { margin-bottom: 15px; color: var(--ink); }
+
+  .generation-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .generation-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px;
+    min-height: 74px;
+    border: 1px solid #d9dce3;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .generation-option:hover,
+  .generation-option:has(input[type="radio"]:checked) {
+    background: #fff8e6;
+    border-color: #c9a227;
+  }
+  .generation-option:hover { transform: translateY(-2px); }
+  .generation-option:has(input[type="radio"]:checked) {
+    box-shadow: 0 4px 12px rgba(201, 154, 37, 0.12);
+  }
+  .generation-option input[type="radio"] { display: none; }
+  .generation-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    text-align: center;
+  }
+  .generation-option strong { font-size: 16px; color: #252a36; }
+  .generation-option small { font-size: 14px; color: #858b99; }
+
+  body.dark-theme .generation-option {
+    background: #2D2D30;
+    border-color: #3C3C3C;
+  }
+  body.dark-theme .generation-option strong { color: #D4D4D4; }
+  body.dark-theme .generation-option small { color: #9D9D9D; }
+  body.dark-theme .generation-option:hover,
+  body.dark-theme .generation-option:has(input[type="radio"]:checked) {
+    background: #37373D;
+    border-color: var(--gold);
+  }
+
+  .generate-button {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #c99a25;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+  .generate-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(201,154,37,0.25);
+  }
+
+  /* ===== REZULTATE ===== */
+  .grila-loading {
+    font-size: 13.5px;
+    color: var(--slate);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid var(--line);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+  }
+  .resurse-box {
+    margin-top: 14px;
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--gold);
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  .resurse-box h3 { margin: 0 0 6px; font-family: 'Fraunces', serif; font-size: 16.5px; color: var(--ink); }
+  .resurse-box p { margin: 0; color: var(--slate); font-size: 13.5px; line-height: 1.6; }
+
+  .optiune {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 7px;
+    background: #fff;
+    font-size: 13.5px;
+  }
+  body.dark-theme .optiune {
+    background: #2D2D30;
+    color: #D4D4D4;
+    border-color: #3C3C3C;
+  }
+
+  /* ===== AUTH MODAL ===== */
+  .settings-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 20, 28, 0.68);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 30px;
+  }
+  .settings-overlay.show { display: flex; }
+  .settings-window {
+    width: min(460px, 100%);
+    background: var(--paper-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    overflow: hidden;
+  }
+  .settings-header {
+    padding: 22px 26px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .settings-header h2 { margin: 3px 0 0; font-family: 'Fraunces', serif; font-size: 24px; color: var(--ink); }
+  .settings-close {
+    width: 34px; height: 34px;
+    border: 1px solid var(--line); border-radius: 7px;
+    background: transparent; color: var(--slate);
+    font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  .auth-tab {
+    padding: 9px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--paper); color: var(--ink); font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .auth-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  body.dark-theme .auth-tab.active { background: #E3A438; color: #181818; border-color: #E3A438; }
+  .settings-field { margin-bottom: 15px; }
+  .settings-field label {
+    display: block; margin-bottom: 6px; color: var(--slate);
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+  }
+  .settings-field input {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 6px; background: #fff; color: var(--ink); font-size: 13px; outline: none;
+  }
+  body.dark-theme .settings-field input { background: #2D2D30; color: #D4D4D4; border-color: #3C3C3C; }
+  .settings-primary-btn {
+    border: none; border-radius: 6px; padding: 11px 16px;
+    color: white; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--ink); color: #AEB6C2; padding: 22px 32px 16px; position: relative; overflow: hidden;
+  }
+  .footer-inner { max-width: 880px; margin: 0 auto; }
+  .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
+  .footer-brand .brand-mark { font-family: 'Fraunces', serif; font-weight: 700; font-size: 19px; color: #fff; margin-bottom: 8px; }
+  .footer-brand .brand-mark span { color: var(--gold); }
+  .footer-brand p { font-size: 12.5px; color: #8891A0; max-width: 260px; line-height: 1.6; margin: 0; }
+  .footer-col h4 { font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; font-weight: 700; }
+  .footer-col a { display: block; color: #AEB6C2; text-decoration: none; font-size: 13px; margin-bottom: 6px; }
+  .footer-col a:hover { color: #fff; }
+  .social-row { display: flex; gap: 10px; margin-top: 4px; }
+  .social-row a {
+    width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center; color: #C7CDD6; text-decoration: none;
+  }
+  .social-row a:hover { background: var(--gold); color: var(--ink); transform: translateY(-2px); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: #7C879A;
+  }
+  .footer-bottom .legal-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .footer-bottom .legal-links a { color: #7C879A; text-decoration: none; }
+  .footer-logout {
+    display: none; position: absolute; left: 32px; bottom: 22px; width: 196px; text-align: center;
+    background: transparent; border: 1px solid rgba(255,255,255,0.18); color: #C7CDD6;
+    text-decoration: none; padding: 11px; border-radius: 6px; font-size: 13.5px; font-weight: 600;
+  }
+  .footer-logout.show { display: block; }
+
+  @media (max-width: 720px) {
+    .sidebar { width: 200px; padding: 20px 12px; }
+    .content { padding: 72px 20px 32px; }
+    .back-btn { top: 0; margin-bottom: 20px; }
+    .generation-options { grid-template-columns: 1fr; }
+  }
+.nav-item {
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+/* 1. Acasă */
+.sidebar nav .nav-item:nth-child(1) { color: rgba(227, 164, 56, 0.9); }
+.sidebar nav .nav-item:nth-child(1) .ic { color: #E3A438; }
+.sidebar nav .nav-item:nth-child(1).active {
+  color: #F0C264;
+  border-left-color: #E3A438;
+  background: rgba(227, 164, 56, 0.14);
+}
+
+/* 2. Admitere Facultăți */
+.sidebar nav .nav-item:nth-child(2) { color: rgba(108, 182, 245, 0.9); }
+.sidebar nav .nav-item:nth-child(2) .ic { color: #569CD6; }
+.sidebar nav .nav-item:nth-child(2).active {
+  color: #7CC4FA;
+  border-left-color: #569CD6;
+  background: rgba(86, 156, 214, 0.14);
+}
+
+/* 3. Convertor Fișiere */
+.sidebar nav .nav-item:nth-child(3) { color: rgba(78, 201, 176, 0.9); }
+.sidebar nav .nav-item:nth-child(3) .ic { color: #4EC9B0; }
+.sidebar nav .nav-item:nth-child(3).active {
+  color: #6EE2CA;
+  border-left-color: #4EC9B0;
+  background: rgba(78, 201, 176, 0.14);
+}
+
+/* 4. Flashcards & Cursuri */
+.sidebar nav .nav-item:nth-child(4) { color: rgba(197, 134, 192, 0.9); }
+.sidebar nav .nav-item:nth-child(4) .ic { color: #C586C0; }
+.sidebar nav .nav-item:nth-child(4).active {
+  color: #DEA8DA;
+  border-left-color: #C586C0;
+  background: rgba(197, 134, 192, 0.14);
+}
+
+/* 5. Compilator C++ */
+.sidebar nav .nav-item:nth-child(5) { color: rgba(220, 220, 170, 0.9); }
+.sidebar nav .nav-item:nth-child(5) .ic { color: #DCDCAA; }
+.sidebar nav .nav-item:nth-child(5).active {
+  color: #ECECC2;
+  border-left-color: #DCDCAA;
+  background: rgba(220, 220, 170, 0.14);
+}
+
+.sidebar nav .nav-item:not(.active):hover {
+  border-left-color: transparent;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+
+</style>
+</head>
+<body>
+  <script src="navbar.js"></script>
+  <div class="app-shell">
+    <div class="sidebar">
+      <div class="brand">Uni<span>Guide</span></div>
+      <div class="brand-sub">Panou de studiu</div>
+      <nav>
+        <a class="nav-item" href="dashboard.html">
+          <span class="ic"><i data-lucide="home"></i></span> Acasă
+        </a>
+        <a class="nav-item" href="admfacultati.html">
+        <span class="ic"><i data-lucide="graduation-cap"></i></span> Admitere Facultăți
+        </a>
+        <a class="nav-item" href="convertor.html">
+          <span class="ic"><i data-lucide="wrench"></i></span> Convertor Fișiere
+        </a>
+        <a class="nav-item active" href="memoratoare.html">
+          <span class="ic"><i data-lucide="file-text"></i></span> Flashcards &amp; Cursuri
+        </a>
+        <a class="nav-item" href="dashboard.html">
+          <span class="ic"><i data-lucide="code-2"></i></span> Compilator C++
+        </a>
+      </nav>
+      <div class="nav-divider"></div>
+      <a class="nav-item" href="dashboard.html?sectiune=setari">
+        <span class="ic"><i data-lucide="settings"></i></span>
+        <span>Setări</span>
+      </a>
+    </div>
+
+    <div class="content">
+      <div class="fade-in">
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">
+          ← Înapoi la Dashboard
+        </button>
+
+        <div class="page-heading">
+          <span class="eyebrow">MEMORATOARE</span>
+          <h1>Generează din cursul tău</h1>
+          <p>Transformă notițele tale în materiale de învățare personalizate.</p>
+        </div>
+
+        <div class="memorator-box">
+          <div class="upload-area">
+            <div class="upload-icon"><i data-lucide="file-up"></i></div>
+            <h3>Încarcă materialul de curs</h3>
+            <p>PNG, JPG sau PDF • Maximum 5 MB / fișier</p>
+
+            <label for="fisier-curs" class="upload-button">Alege fișiere</label>
+            <input
+              type="file"
+              id="fisier-curs"
+              name="fisiere"
+              accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+              multiple
+              style="display:none;"
+            >
+
+            <div id="preview-container" class="preview-container">
+              <span id="fileName">Niciun fișier selectat</span>
+            </div>
+          </div>
+
+          <div class="generate-section">
+            <h3>Ce vrei să generezi?</h3>
+            <div class="generation-options">
+              <label class="generation-option">
+                <input type="radio" name="tip-continut" value="flashcards">
+                <span>
+                  <strong>Flashcards</strong>
+                  <small>Învață rapid conceptele</small>
+                </span>
+              </label>
+
+              <label class="generation-option">
+                <input type="radio" name="tip-continut" value="chestionar">
+                <span>
+                  <strong>Chestionar</strong>
+                  <small>Testează-ți cunoștințele</small>
+                </span>
+              </label>
+
+              <label class="generation-option">
+                <input type="radio" name="tip-continut" value="cheatsheet">
+                <span>
+                  <strong>Cheat sheet</strong>
+                  <small>Rezumat rapid al materiei</small>
+                </span>
+              </label>
+            </div>
+
+            <button class="generate-button" onclick="genereazaDinCurs()">
+              Generează Material
+            </button>
+
+            <div id="memoratoare-rezultat" style="margin-top:20px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <div class="top-right-actions">
+    <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" onclick="comutaTemaRapida()" title="Schimbă tema"></button>
+    <a id="top-index-btn" class="top-index-btn" href="index.html">Acasă</a>
+  </div>
+
+  <div id="auth-modal" class="settings-overlay">
+    <div class="settings-window">
+      <div class="settings-header">
+        <div>
+          <span class="eyebrow">CONT UNIGUIDE</span>
+          <h2 id="auth-title">Conectare</h2>
+        </div>
+        <button class="settings-close" onclick="inchideAuthModal()">×</button>
+      </div>
+      <div style="padding:24px 30px 30px;">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tab-login" onclick="schimbaModAuth('login')">Log in</button>
+          <button type="button" class="auth-tab" id="tab-register" onclick="schimbaModAuth('register')">Register</button>
+        </div>
+        <form onsubmit="trimiteAuth(event)">
+          <div class="settings-field">
+            <label>Username</label>
+            <input type="text" id="auth-username" required placeholder="ex: alex_ase">
+          </div>
+          <div class="settings-field" id="auth-email-wrap" style="display:none;">
+            <label>Email</label>
+            <input type="email" id="auth-email" placeholder="email@example.com">
+          </div>
+          <div class="settings-field">
+            <label>Parolă</label>
+            <input type="password" id="auth-password" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="settings-primary-btn" style="width:100%; background:#DC2626;">Continuă</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ICON_LUNA = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B2430" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+  const ICON_SOARE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E3A438" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+  const ICON_ACASA = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+  const ICON_LOGIN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>`;
+
+  if (window.lucide) lucide.createIcons();
+
+  // Temă & Animații sincronizate cu dashboard.html
+  document.body.classList.toggle('no-animations', localStorage.getItem('animatii') === 'false');
+
+  function aplicaTema(tema) {
+    const esteDark =
+      tema === 'dark' ||
+      (tema === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('dark-theme', esteDark);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) btn.innerHTML = esteDark ? ICON_SOARE : ICON_LUNA;
+  }
+
+  function comutaTemaRapida() {
+    const nouaTema = document.body.classList.contains('dark-theme') ? 'light' : 'dark';
+    localStorage.setItem('tema', nouaTema);
+    aplicaTema(nouaTema);
+  }
+
+  aplicaTema(localStorage.getItem('tema') || 'light');
+
+  // Buton dreapta-sus + Auth
+  function actualizeazaButonTopRight() {
+    const btn = document.getElementById('top-index-btn');
+    const esteLogat = sessionStorage.getItem('token') || localStorage.getItem('username');
+    if (esteLogat) {
+      btn.innerHTML = `${ICON_ACASA}<span>Acasă</span>`;
+      btn.href = 'index.html';
+      btn.onclick = null;
+    } else {
+      btn.innerHTML = `${ICON_LOGIN}<span>Log in / Register</span>`;
+      btn.href = '#';
+      btn.onclick = function (e) { e.preventDefault(); deschideAuthModal(); };
+    }
+  }
+  function deschideAuthModal() { document.getElementById('auth-modal').classList.add('show'); }
+  function inchideAuthModal() { document.getElementById('auth-modal').classList.remove('show'); }
+  function schimbaModAuth(mod) {
+    document.getElementById('tab-login').classList.toggle('active', mod === 'login');
+    document.getElementById('tab-register').classList.toggle('active', mod === 'register');
+    document.getElementById('auth-email-wrap').style.display = mod === 'register' ? 'block' : 'none';
+    document.getElementById('auth-title').innerText = mod === 'login' ? 'Conectare' : 'Înregistrare';
+  }
+  function trimiteAuth(e) {
+    e.preventDefault();
+    const nume = document.getElementById('auth-username').value.trim();
+    if (!nume) return;
+    localStorage.setItem('username', nume);
+    sessionStorage.setItem('username', nume);
+    sessionStorage.setItem('token', 'activ');
+    const logoutBtn = document.getElementById('footer-logout-btn');
+    if (logoutBtn) logoutBtn.classList.add('show');
+    inchideAuthModal();
+    actualizeazaButonTopRight();
+  }
+  actualizeazaButonTopRight();
+
+  // Încărcare fișiere + preview
+  let fisiereSelectate = [];
+  const fileInput = document.getElementById("fisier-curs");
+  const previewContainer = document.getElementById("preview-container");
+
+  function scapaHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  fileInput.addEventListener("change", function () {
+    const fisiereNoi = Array.from(this.files);
+    fisiereSelectate.push(...fisiereNoi);
+    afiseazaPreview();
+    this.value = "";
+  });
+
+  function afiseazaPreview() {
+    previewContainer.innerHTML = "";
+    if (fisiereSelectate.length === 0) {
+      previewContainer.innerHTML = `<span id="fileName">Niciun fișier selectat</span>`;
+      return;
+    }
+
+    fisiereSelectate.forEach((fisier, index) => {
+      const item = document.createElement("div");
+      item.className = "preview-item";
+
+      if (fisier.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(fisier);
+        img.alt = fisier.name;
+        item.appendChild(img);
+      } else if (fisier.type === "application/pdf") {
+        const pdf = document.createElement("div");
+        pdf.className = "pdf-preview";
+        pdf.innerHTML = `<div>📄</div><span>${scapaHtml(fisier.name)}</span>`;
+        item.appendChild(pdf);
+      }
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "preview-remove";
+      removeButton.innerHTML = "×";
+      removeButton.onclick = function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        fisiereSelectate.splice(index, 1);
+        afiseazaPreview();
+      };
+
+      item.appendChild(removeButton);
+      previewContainer.appendChild(item);
+    });
+  }
+
+  async function genereazaDinCurs() {
+    const radioSelectat = document.querySelector('input[name="tip-continut"]:checked');
+    const zona = document.getElementById("memoratoare-rezultat");
+
+    if (!radioSelectat) {
+      zona.innerHTML = `<p style="color:#B3432F;">⚠ Alege ce vrei să generezi: Flashcards, Chestionar sau Cheat sheet.</p>`;
+      return;
+    }
+    if (fisiereSelectate.length === 0) {
+      zona.innerHTML = `<p style="color:#B3432F;">⚠ Alege cel puțin un fișier.</p>`;
+      return;
+    }
+
+    zona.innerHTML = `
+      <div class="grila-loading">
+        <span class="mini-spinner"></span>
+        Se procesează ${fisiereSelectate.length} fișier(e)...
+      </div>
+    `;
+
+    const formData = new FormData();
+    fisiereSelectate.forEach(fisier => formData.append("fisiere", fisier));
+    formData.append("tip", radioSelectat.value);
+
+    try {
+      const r = await fetch("http://localhost:8089/api/genereaza-din-curs", {
+        method: "POST",
+        body: formData
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.eroare || "Eroare necunoscută.");
+      const continut = JSON.parse(data.rezultat);
+      randeazaMemoratoare(continut);
+    } catch (e) {
+      zona.innerHTML = `<p style="color:#B3432F;">⚠ ${scapaHtml(e.message)}</p>`;
+    }
+  }
+
+  function randeazaMemoratoare(continut) {
+    const zona = document.getElementById('memoratoare-rezultat');
+    let html = `<h3 style="font-family:'Fraunces',serif; color:var(--ink);">${scapaHtml(continut.titlu || '')}</h3>`;
+
+    if (continut.tip === 'cheatsheet') {
+      continut.elemente.forEach(el => {
+        html += `<div class="resurse-box"><h3>${scapaHtml(el.sectiune)}</h3><p>${scapaHtml(el.continut)}</p></div>`;
+      });
+    } else {
+      continut.elemente.forEach(el => {
+        html += `<div class="optiune">
+          <b>${scapaHtml(el.intrebare)}</b>
+          <span style="color:var(--slate);">${scapaHtml(el.raspuns || (el.variante ? el.variante.join(' / ') : ''))}</span>
+        </div>`;
+      });
+    }
+
+    zona.innerHTML = html;
+    if (window.renderMathInElement) {
+      renderMathInElement(zona, {
+        delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+        throwOnError: false
+      });
+    }
+  }
+
+  // Footer comun
+  fetch('footer.html')
+    .then(r => r.text())
+    .then(html => {
+      document.getElementById('site-footer').innerHTML = html;
+      const esteLogat = sessionStorage.getItem('token') || localStorage.getItem('username');
+      const logoutBtn = document.getElementById('footer-logout-btn');
+      if (esteLogat && logoutBtn) {
+        logoutBtn.classList.add('show');
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          sessionStorage.removeItem('token');
+          localStorage.removeItem('username');
+          window.location.href = 'index.html';
+        });
+      }
+    });
+</script>
+</body>
+</html>

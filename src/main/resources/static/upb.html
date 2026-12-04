@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
+    <link rel="icon" type="image/jpeg" href="/images/favicon.jpg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UniGuide — Admitere UPB</title>
@@ -1009,14 +1010,125 @@
   }
   .calc-box button:hover{ background:var(--gold-deep); }
   .calc-result{ font-weight:600; font-size:13.5px; margin-top:2px; flex-basis:100%; line-height:1.5; }
+  body.dark-theme {
+    --ink: #D4D4D4;
+    --ink-soft: #37373D;
+    --paper: #1E1E1E;
+    --paper-card: #252526;
+    --gold: #D7BA7D;
+    --gold-deep: #E3A438;
+    --teal: #4EC9B0;
+    --slate: #9D9D9D;
+    --line: #3C3C3C;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  body.no-animations,
+  body.no-animations *,
+  body.no-animations *::before,
+  body.no-animations *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 
+  body.dark-theme footer { background: #181818; border-top: 1px solid #2B2B2B; }
+  body.dark-theme .uni-badge { background: #2D2D30; border: 1px solid #3C3C3C; }
+  body.dark-theme .back-btn:hover,
+  body.dark-theme .sub-button:hover {
+    background: #2D2D30;
+    border-color: var(--gold);
+    color: #fff;
+  }
+  body.dark-theme .calc-box input,
+  body.dark-theme .modal-box select,
+  body.dark-theme .modal-box input {
+    background: #2D2D30;
+    color: #D4D4D4;
+    border-color: #3C3C3C !important;
+  }
+  body.dark-theme .calc-box button { color: #181818; }
+
+  /* Modale pe dark mode */
+  body.dark-theme .modal-box,
+  body.dark-theme .light-modal-theme {
+    background-color: #252526 !important;
+    border-color: #3C3C3C;
+    color: #D4D4D4;
+  }
+  body.dark-theme .modal-title-text h2,
+  body.dark-theme .modal-box h2,
+  body.dark-theme .important-section-title h3,
+  body.dark-theme .detail-header h2,
+  body.dark-theme .decision-box h4,
+  body.dark-theme .faculty-card-header h4 { color: #FFFFFF; }
+  body.dark-theme .modal-title-text p,
+  body.dark-theme .important-section-title p,
+  body.dark-theme .detail-header p,
+  body.dark-theme .modal-box label { color: #9D9D9D !important; }
+  body.dark-theme .modal-close-btn { color: #9D9D9D; }
+  body.dark-theme .modal-close-btn:hover { color: #FFFFFF; }
+
+  body.dark-theme .math-card,
+  body.dark-theme .important-card,
+  body.dark-theme .strategy-card,
+  body.dark-theme .faculty-card,
+  body.dark-theme .detail-card,
+  body.dark-theme .decision-box,
+  body.dark-theme .important-footer-note {
+    background: #1E1E1E;
+    border-color: #3C3C3C;
+    color: #D4D4D4;
+  }
+  body.dark-theme .math-card:hover { background: #2D2D30; border-color: var(--gold); }
+  body.dark-theme .math-card h3,
+  body.dark-theme .important-card h4,
+  body.dark-theme .strategy-card h4,
+  body.dark-theme .detail-card h3,
+  body.dark-theme .profile strong,
+  body.dark-theme .decision-grid strong { color: #E8E8E8; }
+
+  body.dark-theme .math-sub-btn,
+  body.dark-theme .profile,
+  body.dark-theme .decision-grid > div,
+  body.dark-theme .detail-tag,
+  body.dark-theme .career-item,
+  body.dark-theme .partner,
+  body.dark-theme .faculty-tag {
+    background: #2D2D30;
+    border-color: #3C3C3C;
+    color: #D4D4D4;
+  }
+  body.dark-theme .math-sub-btn:hover,
+  body.dark-theme .faculty-profile-btn:hover {
+    background: #37373D;
+    border-color: var(--gold);
+    color: #FFFFFF;
+  }
+  body.dark-theme .math-icon-box,
+  body.dark-theme .info-icon-box,
+  body.dark-theme .physics-icon-box,
+  body.dark-theme .detail-icon,
+  body.dark-theme .faculty-icon,
+  body.dark-theme .important-section-title > span {
+    background: #2D2D30;
+    border-color: #3C3C3C;
+  }
+  body.dark-theme .comparison-table,
+  body.dark-theme .comparison-row > div,
+  body.dark-theme .important-section-title,
+  body.dark-theme .detail-header { border-color: #3C3C3C; }
+  body.dark-theme .comparison-header { background: #1E1E1E; }
+  body.dark-theme .comparison-header > div { color: #FFFFFF; }
+  body.dark-theme .comparison-row > div { color: #C7CDD6; }
+  body.dark-theme #output-pre,
+  body.dark-theme #output-adm { color: #D4D4D4 !important; }
+  body.dark-theme #modal-preadmitere [style*="dashed"],
+  body.dark-theme #modal-admitere-sesiunea2 [style*="dashed"] {
+    background-color: #1E1E1E !important;
+    border-color: #3C3C3C !important;
+  }
   /* ===================== FOOTER ===================== */
   footer{
     margin-top:56px; background:var(--ink); color:#AEB6C2; padding:38px 32px 24px; position:relative; overflow:hidden;
-  }
-  footer::before{
-    content:""; position:absolute; left:0; top:0; bottom:0; width:5px;
-    background:repeating-linear-gradient(180deg, var(--gold) 0 8px, transparent 8px 20px); opacity:.5;
   }
   .footer-inner{ max-width:880px; margin:0 auto; }
   .footer-top{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:32px; margin-bottom:30px; }
@@ -2400,6 +2512,16 @@ facultyModal.addEventListener('click', (event) => {
 });
 </script>
 
+<script>
+  (function () {
+    const tema = localStorage.getItem('tema') || 'light';
+    const esteDark =
+      tema === 'dark' ||
+      (tema === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('dark-theme', esteDark);
+    document.body.classList.toggle('no-animations', localStorage.getItem('animatii') === 'false');
+  })();
+</script>
 
 </body>
 </html>

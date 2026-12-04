@@ -1,15 +1,363 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
+
+<link rel="icon" type="image/jpeg" href="/images/favicon.jpg">
+<link rel="apple-touch-icon" href="/images/favicon.jpg">
+
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UniGuide — Panou Principal</title>
+<script src="https://unpkg.com/lucide@latest"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <style>
+
+
+/*pt mutarea butoanelor*/
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 4px 6px;
+}
+
+.sidebar-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #AEB6C2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.sidebar-toggle-btn svg { width: 16px; height: 16px; }
+
+.top-nav-bar{
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 920;
+  height: 58px;
+  padding: 0 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--ink);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+.top-nav-bar .top-setari-btn {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.top-nav-bar .top-setari-btn:hover {
+  border-color: rgba(227, 164, 56, 0.5);
+}
+body.dark-theme .top-nav-bar {
+  background: #181818;
+  border-color: #2B2B2B;
+}
+
+.top-nav-left { min-width: 140px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.top-nav-right {
+  min-width: 140px;
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.top-nav-links {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0 auto;
+  overflow-x: auto;
+}
+
+.top-nav-links .nav-item {
+  padding: 7px 11px;
+  font-size: 13px;
+  border-left: none;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.top-nav-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15); margin: 0 4px; }
+
+/* Culorile celor 5 opțiuni și în bara de sus */
+.top-nav-links .nav-item:nth-child(1) { color: rgba(227, 164, 56, 0.9); }
+.top-nav-links .nav-item:nth-child(1) .ic { color: #E3A438; }
+.top-nav-links .nav-item:nth-child(1).active { color: #F0C264; background: rgba(227, 164, 56, 0.16); }
+
+.top-nav-links .nav-item:nth-child(2) { color: rgba(108, 182, 245, 0.9); }
+.top-nav-links .nav-item:nth-child(2) .ic { color: #569CD6; }
+.top-nav-links .nav-item:nth-child(2).active { color: #7CC4FA; background: rgba(86, 156, 214, 0.16); }
+
+.top-nav-links .nav-item:nth-child(3) { color: rgba(78, 201, 176, 0.9); }
+.top-nav-links .nav-item:nth-child(3) .ic { color: #4EC9B0; }
+.top-nav-links .nav-item:nth-child(3).active { color: #6EE2CA; background: rgba(78, 201, 176, 0.16); }
+
+.top-nav-links .nav-item:nth-child(4) { color: rgba(197, 134, 192, 0.9); }
+.top-nav-links .nav-item:nth-child(4) .ic { color: #C586C0; }
+.top-nav-links .nav-item:nth-child(4).active { color: #DEA8DA; background: rgba(197, 134, 192, 0.16); }
+
+.top-nav-links .nav-item:nth-child(5) { color: rgba(220, 220, 170, 0.9); }
+.top-nav-links .nav-item:nth-child(5) .ic { color: #DCDCAA; }
+.top-nav-links .nav-item:nth-child(5).active { color: #ECECC2; background: rgba(220, 220, 170, 0.16); }
+
+/* Când sidebar-ul este închis */
+body.sidebar-collapsed .sidebar { display: none; }
+body.sidebar-collapsed footer::before {
+  display: none;
+}
+body.sidebar-collapsed .top-nav-bar { display: flex; }
+body.sidebar-collapsed .top-right-actions { top: 76px; } /* 58px bara de sus + 18px = aliniat cu "Bine ai venit" */
+
+@media (max-width: 1024px) {
+  .top-nav-left,
+  .top-nav-right { 
+        min-width: auto;
+   }
+}
+
+
+/*pt header vitor student*/
+#sectiune-acasa .header {
+  margin-top: -54px;       /* 72px - 54px = 18px, exact la nivelul butoanelor din dreapta-sus */
+  padding-right: 215px;    /* lasă loc pentru butonul de temă + Log in / Register */
+  align-items: center;
+  min-height: 40px;
+}
+
+@media (max-width: 720px) {
+  #sectiune-acasa .header {
+    margin-top: 0;
+    padding-right: 0;
+    align-items: flex-start;
+  }
+}
+/*pt buttons din setari*/
+
+.settings-nav-item > span {
+  flex-shrink: 0;
+  color: var(--slate);
+}
+
+.settings-nav-item > span svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+
+.settings-nav-item.danger-nav:not(.active) > span {
+  color: #B3432F;
+}
+
+body.dark-theme .settings-nav-item.danger-nav:not(.active) > span {
+  color: #F48771;
+}
+
+
+/*pt buttons*/
+
+.setting-row > div > span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--slate);
+}
+
+/*pt animatii on/off din setari*/
+
+
+body.no-animations,
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+body.no-animations .card:hover,
+body.no-animations .uni-card:hover,
+body.no-animations .generation-option:hover,
+body.no-animations .theme-option:hover,
+body.no-animations .theme-toggle-btn:hover,
+body.no-animations .top-index-btn:hover,
+body.no-animations .settings-primary-btn:hover,
+body.no-animations .premium-btn:hover,
+body.no-animations .social-row a:hover {
+  transform: none !important;
+}
+
+body.no-animations .card:hover::before {
+  transform: scaleX(0) !important;
+}
+
+
+
+
+
+/* Culori VS Code Dark+ când body are clasa .dark-theme */
+body.dark-theme {
+  --ink: #D4D4D4;
+  --ink-soft: #37373D;
+  --paper: #1E1E1E;
+  --paper-card: #252526;
+  --gold: #D7BA7D;
+  --gold-deep: #E3A438;
+  --teal: #4EC9B0;
+  --slate: #9D9D9D;
+  --line: #3C3C3C;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-theme .sidebar,
+body.dark-theme footer {
+  background: #181818;
+  border-color: #2B2B2B;
+}
+
+/* Carduri universități pe dark mode */
+body.dark-theme .uni-card {
+  background: #181818;
+  border: 1px solid #3C3C3C;
+  color: #FFFFFF;
+}
+
+body.dark-theme .uni-card:hover {
+  border-color: var(--gold);
+}
+
+/* Butonul Înapoi la hover */
+body.dark-theme .back-btn:hover {
+  background: #2D2D30;
+  border-color: var(--gold);
+  color: #FFFFFF;
+}
+body.dark-theme .optiune.corect {
+  background: rgba(78, 201, 176, 0.14);
+  border-color: var(--teal);
+}
+body.dark-theme .optiune.gresit {
+  background: rgba(179, 67, 47, 0.18);
+  border-color: #B3432F;
+}
+
+body.dark-theme .memorator-box {
+  background: #252526;
+  border-color: #3C3C3C;
+}
+body.dark-theme .upload-area {
+  background: #1E1E1E;
+  border-color: #3C3C3C;
+  color: #D4D4D4;
+}
+body.dark-theme .upload-area:hover {
+  background: #2D2D30;
+  border-color: var(--gold);
+}
+body.dark-theme .generation-option strong {
+  color: #D4D4D4;
+}
+body.dark-theme .generation-option:hover,
+body.dark-theme .generation-option:has(input[type="radio"]:checked) {
+  background: #37373D;
+  border-color: var(--gold);
+}
+
+/* Setări & Modal Auth pe dark mode */
+body.dark-theme .settings-primary-btn,
+body.dark-theme .settings-nav-item.active > span,
+body.dark-theme .auth-tab.active {
+  background: #E3A438;
+  color: #181818;
+  border-color: #E3A438;
+}
+body.dark-theme .settings-close:hover,
+body.dark-theme .secondary-btn:hover {
+  background: #37373D;
+  color: #FFFFFF;
+  border-color: var(--gold);
+}
+body.dark-theme .theme-option:has(input:checked) {
+  background: #2D2D30;
+  border-color: var(--gold);
+}
+body.dark-theme .subscription-card {
+  background: #181818;
+  border: 1px solid #3C3C3C;
+}
+body.dark-theme .danger-card {
+  background: rgba(179, 67, 47, 0.12);
+}
+body.dark-theme .danger-card h4 {
+  color: #F28B82;
+}
+body.dark-theme .danger-card p {
+  color: #C7B8B5;
+}
+
+body.dark-theme .optiune,
+body.dark-theme .grila-facultate,
+body.dark-theme .settings-field input,
+body.dark-theme .settings-select,
+body.dark-theme .generation-option {
+  background: #2D2D30;
+  color: #D4D4D4;
+  border-color: #3C3C3C;
+}
+
+body.dark-theme .optiune:hover {
+  background: #37373D;
+  border-color: var(--gold);
+}
+
+/* Butonul Lună / Soare lângă butonul roșu din dreapta-sus */
+.theme-toggle-btn {
+  z-index: 900;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper-card);
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+
   :root{
     --ink:#1B2430;
     --ink-soft:#2A3644;
@@ -42,20 +390,160 @@
   flex:1;
 }
 
-.sidebar{
-  width:260px; flex-shrink:0; background:var(--ink); color:#C7CDD6;
-  padding:28px 20px; display:flex; flex-direction:column;
-  overflow:hidden;   /* fără position, fără align-self, fără height */
+/* 1. Acasă */
+.sidebar nav .nav-item:nth-child(1) { color: rgba(227, 164, 56, 0.9); }
+.sidebar nav .nav-item:nth-child(1) .ic { color: #E3A438; }
+.sidebar nav .nav-item:nth-child(1):hover,
+.sidebar nav .nav-item:nth-child(1).active {
+  color: #F0C264;
+  border-left-color: #E3A438;
+  background: rgba(227, 164, 56, 0.14);
+}
+
+/* 2. Admitere Facultăți */
+.sidebar nav .nav-item:nth-child(2) { color: rgba(108, 182, 245, 0.9); }
+.sidebar nav .nav-item:nth-child(2) .ic { color: #569CD6; }
+.sidebar nav .nav-item:nth-child(2):hover,
+.sidebar nav .nav-item:nth-child(2).active {
+  color: #7CC4FA;
+  border-left-color: #569CD6;
+  background: rgba(86, 156, 214, 0.14);
+}
+
+/* 3. Convertor Fișiere */
+.sidebar nav .nav-item:nth-child(3) { color: rgba(78, 201, 176, 0.9); }
+.sidebar nav .nav-item:nth-child(3) .ic { color: #4EC9B0; }
+.sidebar nav .nav-item:nth-child(3):hover,
+.sidebar nav .nav-item:nth-child(3).active {
+  color: #6EE2CA;
+  border-left-color: #4EC9B0;
+  background: rgba(78, 201, 176, 0.14);
+}
+
+/* 4. Flashcards & Cursuri */
+.sidebar nav .nav-item:nth-child(4) { color: rgba(197, 134, 192, 0.9); }
+.sidebar nav .nav-item:nth-child(4) .ic { color: #C586C0; }
+.sidebar nav .nav-item:nth-child(4):hover,
+.sidebar nav .nav-item:nth-child(4).active {
+  color: #DEA8DA;
+  border-left-color: #C586C0;
+  background: rgba(197, 134, 192, 0.14);
+}
+
+/* 5. Compilator C++ */
+.sidebar nav .nav-item:nth-child(5) { color: rgba(220, 220, 170, 0.9); }
+.sidebar nav .nav-item:nth-child(5) .ic { color: #DCDCAA; }
+.sidebar nav .nav-item:nth-child(5):hover,
+.sidebar nav .nav-item:nth-child(5).active {
+  color: #ECECC2;
+  border-left-color: #DCDCAA;
+  background: rgba(220, 220, 170, 0.14);
+}
+
+/* Păstrează hover-ul neutru când nu e activ */
+.sidebar nav .nav-item:not(.active):hover {
+  border-left-color: transparent;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+
+.sidebar {
+    position: relative;
+    width: 260px;
+    flex-shrink: 0;
+    min-height: 100vh;
+    background: var(--ink);
+    color: #C7CDD6;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .content{
-  flex:1; padding:44px 52px;
+  flex:1; padding:72px 52px 44px;
 }
-  .sidebar::before{
-    content:""; position:absolute; left:0; top:0; bottom:0; width:5px;
-    background:repeating-linear-gradient(180deg, var(--gold) 0 8px, transparent 8px 20px);
-    opacity:.55;
-  }
+
+/*pt top button de log in / register*/
+
+
+.content {
+  flex: 1;
+  padding: 72px 52px 44px; /* spațiu sus ca butonul fix să nu acopere data */
+}
+.top-right-actions {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 12px; /* distanța dintre Lună și butonul roșu */
+}
+.top-index-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 900; /* sub modalele tale care au z-index: 9999 */
+  padding: 10px 18px;
+  border-radius: 6px;
+  background: #DC2626;
+  border: 1px solid #B91C1C;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.top-index-btn:hover {
+  background: #991B1B;
+  border-color: #7F1D1D;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(153, 27, 27, 0.32);
+}
+
+/* Modal Log in / Register */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.auth-tab {
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.auth-tab.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+
+  .sidebar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: repeating-linear-gradient(
+        180deg,
+        var(--gold) 0 8px,
+        transparent 8px 20px
+    );
+    opacity: .55;
+    pointer-events: none;
+}
   .brand{
     font-family:'Fraunces',serif; font-weight:600; font-size:21px; color:#fff;
     letter-spacing:.2px; margin:6px 0 4px 6px;
@@ -72,8 +560,16 @@
     font-size:14.5px; font-weight:500; color:#AEB6C2;
     border-left:3px solid transparent;
     transition:background .18s ease, color .18s ease, border-color .18s ease;
+    text-decoration:none;
   }
-  .nav-item .ic{width:20px; text-align:center; font-size:15px;}
+  .nav-item .ic {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
   .nav-item:hover{background:rgba(255,255,255,0.05); color:#fff;}
   .nav-item.active{
     background:rgba(227,164,56,0.12); color:#fff; border-left-color:var(--gold);
@@ -106,11 +602,11 @@
 
   .header{
     display:flex; justify-content:space-between; align-items:flex-end;
-    padding-bottom:20px; margin-bottom:34px; border-bottom:2px solid var(--ink);
+    padding-bottom:24px; margin-bottom:44px; border-bottom:3px solid var(--line);
     position:relative;
   }
   .header::after{
-    content:""; position:absolute; left:0; bottom:-6px; width:64px; height:2px; background:var(--gold);
+    display: none;
   }
   .header h1{
     margin:0; font-family:'Fraunces',serif; font-weight:600; font-size:32px; color:var(--ink);
@@ -152,6 +648,15 @@
     width:42px; height:42px; border-radius:8px; display:flex; align-items:center; justify-content:center;
     background:var(--ink); color:var(--gold); font-size:19px; margin-bottom:16px;
   }
+
+  .card .icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9;
+  display: block;
+}
+
+
   .card h3{
     margin:0 0 8px; font-family:'Fraunces',serif; font-weight:600; font-size:17.5px; color:var(--ink);
   }
@@ -164,14 +669,36 @@
   .card:hover .go::after{margin-left:4px;}
 
   /* ===== ADMITERE SECTION ===== */
-  .back-btn{
-    display:inline-flex; align-items:center; gap:6px;
-    background:transparent; border:1px solid var(--line); color:var(--ink);
-    padding:9px 14px; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600;
-    margin-bottom:22px; transition:all .18s ease; font-family:'Inter',sans-serif;
+  .back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  position: relative;
+  top: -54px;          /* 72px padding-top - 54px = 18px, exact la nivelul butoanelor din dreapta-sus */
+  margin-bottom: -24px;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all .18s ease;
+  font-family: 'Inter', sans-serif;
+}
+  .back-btn:hover {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+@media (max-width: 720px) {
+  .back-btn {
+    top: 0;
+    margin-bottom: 20px;
   }
-  .back-btn:hover{background:var(--ink); color:#fff; border-color:var(--ink);}
-
+}
   .section-lead{max-width:560px; color:var(--slate); font-size:14.5px; line-height:1.6; margin-bottom:28px;}
 
   .uni-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:18px;}
@@ -198,7 +725,8 @@
 
   /* ===== GRILA ZILEI ===== */
   .grila-card{
-    background:var(--paper-card); border:1px solid var(--line); border-radius:10px;
+    background:var(--paper-card); border:1px solid var(--line); border-radius:12px;
+    box-shadow:0 2px 10px rgba(27,36,48,0.05);
     padding:26px 28px; margin-bottom:30px; position:relative; overflow:hidden;
   }
   .grila-card::before{
@@ -1214,64 +1742,64 @@
 
 
 /* SWITCH */
-
 .switch {
-
-    position: relative;
-    display: inline-block;
-    width: 42px;
-    height: 22px;
-
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 22px;
+  flex-shrink: 0;
 }
 
 .switch input {
-
-    opacity: 0;
-    width: 0;
-    height: 0;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+  margin: 0;
 }
 
-.slider {
-
-    position: absolute;
-
-    inset: 0;
-
-    background: #d1d5dd;
-
-    border-radius: 999px;
-
-    cursor: pointer;
-
-    transition: .25s ease;
+.switch .slider {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  background: #d1d5dd;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
-.slider::before {
-    content: "";
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    left: 2px;              /* ← poziția în stânga */
-    top: 0px;
-    right: 10px;
-    transform: translateY(0%);
-    background: #fff;
-    border-radius: 50%;
-    transition: .2s ease;
+.switch .slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 2px;
+  top: 2px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
 }
 
-.switch input:checked + .slider {
+body.dark-theme .switch .slider {
+  background: #3C3C3C;
+}
 
-    background: var(--gold);
-
+.switch input:checked + .slider,
+body.dark-theme .switch input:checked + .slider {
+  background: #E3A438;
 }
 
 .switch input:checked + .slider::before {
-
-    transform: translateX(22px);
-
+  transform: translateX(20px);
 }
 
+body.dark-theme .slider { background: #3C3C3C; }
+body.dark-theme .card .icon {
+  background: #1B2430;
+  border: 1px solid #3C3C3C;
+  color: #E3A438;
+}
 
 /* TEME */
 
@@ -1816,31 +2344,41 @@ footer{
 </style>
 </head>
 <body>
+  <script src="navbar.js"></script>
+
   <div class="app-shell">
   <div class="sidebar">
     <div class="brand">Uni<span>Guide</span></div>
     <div class="brand-sub">Panou de studiu</div>
-    <nav>
-      <a class="nav-item active" id="nav-acasa" onclick="arataAcasa()"><span class="ic">🏠</span> Acasă</a>
-      <a class="nav-item" id="nav-admitere" onclick="arataAdmitere()"><span class="ic">🎓</span> Admitere Facultăți</a>
-      <a class="nav-item" onclick="deschideConvertor()">
-    <span class="ic">🛠️</span> Convertor Fișiere
-</a>
-      <a class="nav-item"><span class="ic">📝</span> Flashcards &amp; Cursuri</a>
-      <a class="nav-item"><span class="ic">💻</span> Compilator C++</a>
-    </nav>
-    <div class="nav-divider"></div>
+<nav>
+  <a class="nav-item active" id="nav-acasa" onclick="arataAcasa()">
+    <span class="ic"><i data-lucide="home"></i></span> Acasă
+  </a>
+  <a class="nav-item" id="nav-admitere" href="admfacultati.html">
+  <span class="ic"><i data-lucide="graduation-cap"></i></span> Admitere Facultăți
+    </a>
+  <a class="nav-item" onclick="deschideConvertor()">
+    <span class="ic"><i data-lucide="wrench"></i></span> Convertor Fișiere
+  </a>
+  <a class="nav-item" onclick="arataMemoratoare()">
+    <span class="ic"><i data-lucide="file-text"></i></span> Flashcards &amp; Cursuri
+  </a>
+  <a class="nav-item">
+    <span class="ic"><i data-lucide="code-2"></i></span> Compilator C/C++
+  </a>
+</nav>
+<div class="nav-divider"></div>
 
-    <div class="nav-item" id="nav-setari" onclick="deschideSetari()">
-        <span>Setări</span>
-    </div>
+<div class="nav-item" id="nav-setari" onclick="deschideSetari()">
+  <span class="ic"><i data-lucide="settings"></i></span>
+  <span>Setări</span>
+</div>
   </div>
   
   <div class="content" id="zona-continut">
     <div id="sectiune-acasa">
       <div class="header fade-in">
         <div>
-          <p class="eyebrow">Sesiune activă</p>
           <h1 id="welcome-msg">Bine ai venit!</h1>
         </div>
         <div class="date-tag" id="date-tag"></div>
@@ -1870,41 +2408,100 @@ footer{
         </div>
       </div>
 
-      <div class="modules-grid fade-in" style="animation-delay:.08s">
-        <div class="card" onclick="arataAdmitere()">
-          <div class="icon">🎓</div>
-          <h3>Admitere</h3>
-          <p>Subiecte și resurse pentru UPB, UB, UBB și ASE CSIE.</p>
-          <span class="go">Explorează</span>
-        </div>
-    <div class="card" onclick="deschideConvertor()">
-        <div class="icon">🛠️</div>
-        <h3>Convertor PDF</h3>
-        <p>Transformă rapid JPG în PDF pentru teme și cursuri.</p>
-        <span class="go">Deschide</span>
-    </div>
-        <div class="card" onclick="arataMemoratoare()">
-            <div class="icon">📝</div>
-            <h3>Memoratoare</h3>
-            <p>Flashcards, chestionare și cheat sheets generate din cursuri.</p>
-            <span class="go">Studiază</span>
-        </div>
-        <div class="card">
-          <div class="icon">💻</div>
-          <h3>Code Editor</h3>
-          <p>Scrie și rulează cod C++ direct din browser.</p>
-          <span class="go">Rulează</span>
-        </div>
-      </div>
+<div class="modules-grid fade-in" style="animation-delay:.08s">
+  <div class="card" onclick="arataAdmitere()">
+    <div class="icon"><i data-lucide="graduation-cap"></i></div>
+    <h3>Admitere</h3>
+    <p>Subiecte și resurse pentru UPB, UB, UBB și ASE CSIE.</p>
+    <span class="go">Explorează</span>
+  </div>
+
+  <div class="card" onclick="deschideConvertor()">
+    <div class="icon"><i data-lucide="wrench"></i></div>
+    <h3>Convertor PDF</h3>
+    <p>Transformă rapid JPG în PDF pentru teme și cursuri.</p>
+    <span class="go">Deschide</span>
+  </div>
+
+  <div class="card" onclick="arataMemoratoare()">
+    <div class="icon"><i data-lucide="file-text"></i></div>
+    <h3>Memoratoare</h3>
+    <p>Flashcards, chestionare și cheat sheets generate din cursuri.</p>
+    <span class="go">Studiază</span>
+  </div>
+
+  <div class="card">
+    <div class="icon"><i data-lucide="code-2"></i></div>
+    <h3>Code Editor</h3>
+    <p>Scrie și rulează cod C++ direct din browser.</p>
+    <span class="go">Rulează</span>
+  </div>
+</div>
     </div>
   </div>
   </div>
   <div id="site-footer"></div>
+  <!-- Butonul roșu fix din colțul dreapta-sus -->
+<div class="top-right-actions">
+  <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" onclick="comutaTemaRapida()" title="Schimbă tema"></button>
+  <a id="top-index-btn" class="top-index-btn" href="index.html">Acasă</a>
+</div>
+<div id="auth-modal" class="settings-overlay">
+  <div class="settings-window" style="max-width:460px; height:auto;">
+    <div class="settings-header">
+      <div>
+        <span class="eyebrow">CONT UNIGUIDE</span>
+        <h2 id="auth-title">Conectare</h2>
+      </div>
+      <button class="settings-close" onclick="inchideAuthModal()">×</button>
+    </div>
+
+    <div style="padding:24px 30px 30px; background:var(--paper-card);">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login" onclick="schimbaModAuth('login')">Log in</button>
+        <button type="button" class="auth-tab" id="tab-register" onclick="schimbaModAuth('register')">Register</button>
+      </div>
+
+      <form onsubmit="trimiteAuth(event)">
+        <div class="settings-field">
+          <label>Username</label>
+          <input type="text" id="auth-username" required placeholder="ex: alex_ase">
+        </div>
+        <div class="settings-field" id="auth-email-wrap" style="display:none;">
+          <label>Email</label>
+          <input type="email" id="auth-email" placeholder="email@example.com">
+        </div>
+        <div class="settings-field">
+          <label>Parolă</label>
+          <input type="password" id="auth-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="settings-primary-btn" style="width:100%; background:#DC2626;">
+          Continuă
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+
 <script>
-  const user = sessionStorage.getItem("username") || localStorage.getItem("username") || "Viitor Student";
-  document.getElementById("welcome-msg").innerText = `Bine ai venit, ${user}!`;
+
+
+ const ICON_LUNA = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B2430" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+  const ICON_SOARE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E3A438" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+  const ICON_ACASA = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+  const ICON_LOGIN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>`;
+
+  function getDisplayUser() {
+    return sessionStorage.getItem("username") || localStorage.getItem("username") || "Viitor Student";
+  }
+
+  document.getElementById("welcome-msg").innerText = `Bine ai venit, ${getDisplayUser()}!`;
   document.getElementById("date-tag").innerText = new Date().toLocaleDateString('ro-RO', { weekday:'long', day:'numeric', month:'long' });
+
   let fisiereSelectate = [];
+  if (window.lucide) lucide.createIcons();
+  lucide.createIcons();
   const continutAcasa = document.getElementById("sectiune-acasa").innerHTML;
   incarcaGrilaZilei();
 
@@ -1914,20 +2511,120 @@ footer{
     if(el) el.classList.add('active');
   }
 
-
   function arataAcasa(){
     document.getElementById("zona-continut").innerHTML = `<div id="sectiune-acasa" class="fade-in">${continutAcasa}</div>`;
-    document.getElementById("welcome-msg").innerText = `Bine ai venit, ${user}!`;
+    document.getElementById("welcome-msg").innerText = `Bine ai venit, ${getDisplayUser()}!`;
     document.getElementById("date-tag").innerText = new Date().toLocaleDateString('ro-RO', { weekday:'long', day:'numeric', month:'long' });
     setActiveNav('nav-acasa');
+    if (window.lucide) 
+    lucide.createIcons();
+    incarcaGrilaZilei();
   }
 
   function deschideConvertor() {
     window.location.href = "convertor.html";
+  }
+
+  function aplicaAnimatii(active) {
+  document.body.classList.toggle('no-animations', !active);
+  const toggle = document.getElementById('toggle-animatii');
+  if (toggle) toggle.checked = active;
 }
+
+function comutaAnimatii(active) {
+  localStorage.setItem('animatii', active ? 'true' : 'false');
+  aplicaAnimatii(active);
+}
+
+// La încărcarea paginii
+aplicaAnimatii(localStorage.getItem('animatii') !== 'false');
+
+  /* ===== TEMA ===== */
+  function aplicaTema(tema) {
+    const esteDark =
+      tema === 'dark' ||
+      (tema === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    document.body.classList.toggle('dark-theme', esteDark);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) btn.innerHTML = esteDark ? ICON_SOARE : ICON_LUNA;
+
+    const radio = document.querySelector(`input[name="theme"][value="${tema}"]`);
+    if (radio) radio.checked = true;
+  }
+
+  function schimbaTema(tema) {
+    localStorage.setItem('tema', tema);
+    aplicaTema(tema);
+  }
+
+  function comutaTemaRapida() {
+    const esteDejaDark = document.body.classList.contains('dark-theme');
+    schimbaTema(esteDejaDark ? 'light' : 'dark');
+  }
+
+  aplicaTema(localStorage.getItem('tema') || 'light');
+
+  /* ===== BUTON ROȘU DREAPTA-SUS + AUTH ===== */
+  let authModCurent = 'login';
+
+  function actualizeazaButonTopRight() {
+    const btn = document.getElementById('top-index-btn');
+    const esteLogat = sessionStorage.getItem('token') || localStorage.getItem('username');
+
+    if (esteLogat) {
+      btn.innerHTML = `${ICON_ACASA}<span>Acasă</span>`;
+      btn.href = 'index.html';
+      btn.onclick = null;
+    } else {
+      btn.innerHTML = `${ICON_LOGIN}<span>Log in / Register</span>`;
+      btn.href = '#';
+      btn.onclick = function (e) {
+        e.preventDefault();
+        deschideAuthModal();
+      };
+    }
+  }
+
+
+function deschideAuthModal() {
+  document.getElementById('auth-modal').classList.add('show');
+}
+
+function inchideAuthModal() {
+  document.getElementById('auth-modal').classList.remove('show');
+}
+
+function schimbaModAuth(mod) {
+  authModCurent = mod;
+  document.getElementById('tab-login').classList.toggle('active', mod === 'login');
+  document.getElementById('tab-register').classList.toggle('active', mod === 'register');
+  document.getElementById('auth-email-wrap').style.display = mod === 'register' ? 'block' : 'none';
+  document.getElementById('auth-title').innerText = mod === 'login' ? 'Conectare' : 'Înregistrare';
+}
+
+function trimiteAuth(e) {
+  e.preventDefault();
+  const nume = document.getElementById('auth-username').value.trim();
+  if (!nume) return;
+
+  localStorage.setItem('username', nume);
+  sessionStorage.setItem('username', nume);
+  sessionStorage.setItem('token', 'activ');
+
+  document.getElementById('welcome-msg').innerText = `Bine ai venit, ${nume}!`;
+  const logoutBtn = document.getElementById('footer-logout-btn');
+  if (logoutBtn) logoutBtn.classList.add('show');
+
+  inchideAuthModal();
+  actualizeazaButonTopRight();
+}
+
+actualizeazaButonTopRight();
 
 
   function arataAdmitere(){
+    window.location.href = "admfacultati.html";
     const html = `
         <button class="back-btn" onclick="arataAcasa()">
             ← Înapoi la Dashboard
@@ -1982,18 +2679,10 @@ footer{
 
     document.getElementById("zona-continut").innerHTML =
         `<div class="fade-in">${html}</div>`;
-    
-
-        const fisiereNoi = Array.from(this.files);
-
-        fisiereSelectate.push(...fisiereNoi);
-
-        afiseazaPreview();
-
-        this.value = "";
 
 
     setActiveNav("nav-admitere");
+
 }
 
   function scapaHtml(text){
@@ -2438,36 +3127,61 @@ function randeazaMemoratoare(continut){
 </script>
 <!-- ================= SETĂRI MODAL ================= -->
 <script>
-  function deschideSetari() {
+let paginaIntoarcereSetari = '';
+let navAnteriorSetari = 'nav-acasa';
 
-    const modal = document.getElementById("settings-modal");
+function deschideSetari() {
+  const modal = document.getElementById("settings-modal");
+  if (!modal) return;
 
-    if (!modal) return;
+  const activCurent = document.querySelector('.sidebar .nav-item.active');
+  if (activCurent && activCurent.id && activCurent.id !== 'nav-setari') {
+    navAnteriorSetari = activCurent.id;
+  }
 
-    modal.classList.add("show");
+  modal.classList.add("show");
+  document.body.style.overflow = "hidden";
+  setActiveNav("nav-setari");
+  incarcaDateSetari();
+  aplicaAnimatii(localStorage.getItem('animatii') !== 'false');
 
-    document.body.style.overflow = "hidden";
-
-    setActiveNav("nav-setari");
-
-    incarcaDateSetari();
-
+  if (window.lucide) lucide.createIcons();
 }
 
 
 function inchideSetari() {
+  const modal = document.getElementById("settings-modal");
+  if (!modal) return;
 
-    const modal = document.getElementById("settings-modal");
+  modal.classList.remove("show");
+  document.body.style.overflow = "";
 
-    if (!modal) return;
+  if (paginaIntoarcereSetari) {
+    const destinatie = paginaIntoarcereSetari;
+    paginaIntoarcereSetari = '';
+    window.location.href = destinatie;
+    return;
+  }
 
-    modal.classList.remove("show");
-
-    document.body.style.overflow = "";
-
-    setActiveNav("nav-acasa");
-
+  setActiveNav(navAnteriorSetari || "nav-acasa");
 }
+
+window.addEventListener('DOMContentLoaded', function () {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('sectiune') === 'setari') {
+    const fromParam = params.get('from');
+    const ref = document.referrer;
+
+    if (fromParam) {
+      paginaIntoarcereSetari = fromParam;
+    } else if (ref && ref.startsWith(window.location.origin) && !ref.includes('dashboard.html')) {
+      paginaIntoarcereSetari = ref;
+    }
+
+    deschideSetari();
+    window.history.replaceState({}, '', 'dashboard.html');
+  }
+});
 
 
 /* Închidere cu click pe fundal */
@@ -2602,50 +3316,7 @@ function salveazaInformatiiCont() {
 
 /* TEMĂ */
 
-function schimbaTema(tema) {
 
-    if (tema === "dark") {
-
-        document.body.classList.add("dark-theme");
-
-        localStorage.setItem(
-            "tema",
-            "dark"
-        );
-
-    }
-
-    else if (tema === "light") {
-
-        document.body.classList.remove("dark-theme");
-
-        localStorage.setItem(
-            "tema",
-            "light"
-        );
-
-    }
-
-    else {
-
-        localStorage.setItem(
-            "tema",
-            "system"
-        );
-
-        const dark =
-            window.matchMedia(
-                "(prefers-color-scheme: dark)"
-            ).matches;
-
-        document.body.classList.toggle(
-            "dark-theme",
-            dark
-        );
-
-    }
-
-}
 
 
 /* PREMIUM */
@@ -2719,6 +3390,16 @@ function stergeCont() {
         "index.html";
 
 }
+
+
+window.addEventListener('DOMContentLoaded', function () {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('sectiune') === 'setari') {
+    deschideSetari();
+    window.history.replaceState({}, '', 'dashboard.html');
+  }
+});
+
 </script>
 <div id="settings-modal" class="settings-overlay">
 
@@ -2748,76 +3429,54 @@ function stergeCont() {
             <!-- SIDEBAR SETĂRI -->
 
             <div class="settings-nav">
+  <button class="settings-nav-item active" onclick="schimbaSetari('cont', this)">
+    <span><i data-lucide="user"></i></span>
+    <div>
+      <strong>Cont</strong>
+      <small>Date personale</small>
+    </div>
+  </button>
 
-                <button
-                    class="settings-nav-item active"
-                    onclick="schimbaSetari('cont', this)"
-                >
-                    <span>👤</span>
-                    <div>
-                        <strong>Cont</strong>
-                        <small>Date personale</small>
-                    </div>
-                </button>
+  <button class="settings-nav-item" onclick="schimbaSetari('aspect', this)">
+    <span><i data-lucide="palette"></i></span>
+    <div>
+      <strong>Aspect</strong>
+      <small>Interfață și temă</small>
+    </div>
+  </button>
 
-                <button
-                    class="settings-nav-item"
-                    onclick="schimbaSetari('aspect', this)"
-                >
-                    <span>🎨</span>
-                    <div>
-                        <strong>Aspect</strong>
-                        <small>Interfață și temă</small>
-                    </div>
-                </button>
+  <button class="settings-nav-item" onclick="schimbaSetari('notificari', this)">
+    <span><i data-lucide="bell"></i></span>
+    <div>
+      <strong>Notificări</strong>
+      <small>Preferințe</small>
+    </div>
+  </button>
 
-                <button
-                    class="settings-nav-item"
-                    onclick="schimbaSetari('notificari', this)"
-                >
-                    <span>🔔</span>
-                    <div>
-                        <strong>Notificări</strong>
-                        <small>Preferințe</small>
-                    </div>
-                </button>
+  <button class="settings-nav-item" onclick="schimbaSetari('abonament', this)">
+    <span><i data-lucide="credit-card"></i></span>
+    <div>
+      <strong>Abonament</strong>
+      <small>Planul tău</small>
+    </div>
+  </button>
 
-                <button
-                    class="settings-nav-item"
-                    onclick="schimbaSetari('abonament', this)"
-                >
-                    <span>💳</span>
-                    <div>
-                        <strong>Abonament</strong>
-                        <small>Planul tău</small>
-                    </div>
-                </button>
+  <button class="settings-nav-item" onclick="schimbaSetari('securitate', this)">
+    <span><i data-lucide="lock"></i></span>
+    <div>
+      <strong>Securitate</strong>
+      <small>Protejează contul</small>
+    </div>
+  </button>
 
-                <button
-                    class="settings-nav-item"
-                    onclick="schimbaSetari('securitate', this)"
-                >
-                    <span>🔐</span>
-                    <div>
-                        <strong>Securitate</strong>
-                        <small>Protejează contul</small>
-                    </div>
-                </button>
-
-                <button
-                    class="settings-nav-item danger-nav"
-                    onclick="schimbaSetari('periculos', this)"
-                >
-                    <span>⚠️</span>
-                    <div>
-                        <strong>Zonă periculoasă</strong>
-                        <small>Acțiuni ireversibile</small>
-                    </div>
-                </button>
-
-            </div>
-
-
+  <button class="settings-nav-item danger-nav" onclick="schimbaSetari('periculos', this)">
+    <span><i data-lucide="alert-triangle"></i></span>
+    <div>
+      <strong>Zonă periculoasă</strong>
+      <small>Acțiuni ireversibile</small>
+    </div>
+  </button>
+</div>
             <!-- CONTINUT SETARI -->
 
             <div class="settings-content">
@@ -3005,7 +3664,7 @@ function stergeCont() {
                             </div>
 
                             <label class="switch">
-                                <input type="checkbox" checked>
+                                <input type="checkbox" id="toggle-animatii" checked onchange="comutaAnimatii(this.checked)">
                                 <span class="slider"></span>
                             </label>
 
@@ -3020,7 +3679,7 @@ function stergeCont() {
                             </div>
 
                             <label class="switch">
-                                <input type="checkbox">
+                                <input type="checkbox" id="toggle-interfata-compacta" onchange="comutaInterfataCompacta(this.checked)">
                                 <span class="slider"></span>
                             </label>
 
@@ -3051,7 +3710,7 @@ function stergeCont() {
                             </div>
 
                             <label class="switch">
-                                <input type="checkbox" checked>
+                                <input type="checkbox" id="toggle-grila-zilei" checked>
                                 <span class="slider"></span>
                             </label>
 
