@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-
+<script src="progress.js"></script>
 <link rel="icon" type="image/jpeg" href="/images/favicon.jpg">
 <link rel="apple-touch-icon" href="/images/favicon.jpg">
 
@@ -2709,7 +2709,13 @@ actualizeazaButonTopRight();
 }
   }
 
-  function randeazaGrila(grila){
+  function cheieGrilaAzi() {
+    const azi = new Date().toISOString().slice(0, 10);
+    const fac = document.getElementById('grila-facultate')?.value || 'UPB';
+    return `grila_raspuns_${azi}_${fac}`;
+  }
+
+  function randeazaGrila(grila) {
     const body = document.getElementById('grila-body');
     const litere = ['A', 'B', 'C', 'D'];
 
@@ -2730,22 +2736,32 @@ actualizeazaButonTopRight();
       <div class="grila-explicatie" id="grila-explicatie"></div>
     `;
 
-    // Randăm formulele matematice (LaTeX) din întrebare și variante
-    renderMathInElement(body, {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(body, {
         delimiters: [
-            {left: "$$", right: "$$", display: true},
-            {left: "$", right: "$", display: false}
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
         ],
         throwOnError: false
-    });
-}
+      });
+    }
 
-  function verificaRaspuns(indexAles){
+    // Dacă ai răspuns deja azi la facultatea asta, blochează grila din start
+    const raspunsSalvat = localStorage.getItem(cheieGrilaAzi());
+    if (raspunsSalvat !== null) {
+      verificaRaspuns(parseInt(raspunsSalvat, 10));
+    }
+  }
+
+  function verificaRaspuns(indexAles) {
     const container = document.getElementById('grila-optiuni');
     const corect = parseInt(container.dataset.corect, 10);
     const explicatie = decodeURIComponent(container.dataset.explicatie);
+    const expDiv = document.getElementById('grila-explicatie');
 
-    document.querySelectorAll('#grila-optiuni .optiune').forEach(el => {
+    localStorage.setItem(cheieGrilaAzi(), String(indexAles));
+
+    container.querySelectorAll('.optiune').forEach(el => {
       const idx = parseInt(el.dataset.index, 10);
       el.classList.add('dezactivat');
       el.onclick = null;
@@ -2753,20 +2769,42 @@ actualizeazaButonTopRight();
       else if (idx === indexAles) el.classList.add('gresit');
     });
 
-    if (explicatie){
-      const expDiv = document.getElementById('grila-explicatie');
+    if (window.UniGuideProgress) {
+      const azi = new Date().toISOString().slice(0, 10);
+      const fac = document.getElementById('grila-facultate')?.value || 'UPB';
+      UniGuideProgress.marcheazaRezolvata('grila', `${azi}_${fac}`);
+    }
+
+    if (explicatie && expDiv) {
       expDiv.innerHTML = `<b>Explicație:</b> ${scapaHtml(explicatie)}`;
       expDiv.classList.add('show');
 
-      renderMathInElement(expDiv, {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(expDiv, {
           delimiters: [
-              {left: "$$", right: "$$", display: true},
-              {left: "$", right: "$", display: false}
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
           ],
           throwOnError: false
+        });
+      }
+    }
+  }  
+  function reincearcaGrila() {
+    const container = document.getElementById('grila-optiuni');
+    const expDiv = document.getElementById('grila-explicatie');
+    if (container) {
+      container.querySelectorAll('.optiune').forEach(el => {
+        const idx = parseInt(el.dataset.index, 10);
+        el.classList.remove('corect', 'gresit', 'dezactivat');
+        el.onclick = () => verificaRaspuns(idx);
       });
     }
-}
+    if (expDiv) {
+      expDiv.innerHTML = '';
+      expDiv.classList.remove('show');
+    }
+  }
 
   function incarcaResurse(cardEl, universitate){
     document.querySelectorAll('.uni-card').forEach(c => c.classList.remove('selected'));
@@ -3991,8 +4029,6 @@ window.addEventListener('DOMContentLoaded', function () {
     </div>
 
 </div>
-
-
 
 </body>
 </html>
